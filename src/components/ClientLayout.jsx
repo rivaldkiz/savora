@@ -49,6 +49,11 @@ export default function ClientLayout() {
         navigate("/connexion");
     }
 
+    // Recharge l'utilisateur et ses entreprises (après création d'une entreprise, par exemple)
+    function actualiser() {
+        api("/api/v1/auth/me").then(setProfil).catch(() => { });
+    }
+
     async function toutMarquerLu() {
         try {
             await api("/api/v1/client/notifications/read-all", { method: "POST" });
@@ -105,6 +110,7 @@ export default function ClientLayout() {
                         notifications,
                         toutMarquerLu,
                         ouvrirNotification,
+                        actualiser,
                     }}
                 />
             </div>

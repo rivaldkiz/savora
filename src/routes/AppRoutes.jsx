@@ -14,6 +14,8 @@ import TicketDetail from "../pages/TicketDetail";
 import MesBiens from "../pages/MesBiens";
 import BienDetail from "../pages/BienDetail";
 import Notifications from "../pages/Notifications";
+import NouvelleEntreprise from "../pages/NouvelleEntreprise";
+
 
 function AppRoutes() {
     // L'URL sert de clé : changer de page efface l'erreur affichée
@@ -38,7 +40,8 @@ function AppRoutes() {
                     <Route path="/mes-tickets/nouveau" element={<NouveauTicket />} />
                     <Route path="/mes-tickets/:id" element={<TicketDetail />} />
                     <Route path="/notifications" element={<Notifications />} />
-                    <Route path="/profil" element={<p className="p-lg">Profil</p>} />
+                    <Route path="/inscription-entreprise" element={<NouvelleEntreprise />} />
+                    {/* <Route path="/profil" element={<p className="p-lg">Profil</p>} /> */}
                 </Route>
 
                 {/* Toute adresse inconnue */}

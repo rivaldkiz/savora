@@ -13,7 +13,7 @@ const liens = [
     { chemin: "/mes-biens", icone: "inventory_2", texte: "Mes biens" },
     { chemin: "/mes-tickets", icone: "confirmation_number", texte: "Mes tickets" },
     { chemin: "/notifications", icone: "notifications", texte: "Notifications" },
-    { chemin: "/profil", icone: "person", texte: "Profil" },
+    // { chemin: "/profil", icone: "person", texte: "Profil" },
 ];
 
 const classeLienBase =
