@@ -1,10 +1,13 @@
+import { useNavigate } from "react-router";
 import BrandPanel from "../components/BrandPanel";
 import LoginForm from "../components/LoginForm";
 
 export default function LoginPage() {
+    const navigate = useNavigate();
+
     function apresConnexion(data) {
         console.log(data); // { user, memberships } : à utiliser pour la redirection
-        window.location.href = "/";
+        navigate("/dashboard");
     }
 
     return (
