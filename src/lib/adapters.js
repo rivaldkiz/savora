@@ -65,6 +65,7 @@ const typesNotification = {
     BIEN: { icone: "inventory_2", ton: "normal" },
     ENTREPRISE: { icone: "business", ton: "normal" },
     SYSTEME: { icone: "info", ton: "normal" },
+    ABONNEMENT: { icone: "workspace_premium", ton: "warning" },
 };
 
 // Notification de l'API -> props de NotificationsPanel et de la page Notifications
@@ -101,3 +102,5 @@ export function versCarteTicket(t) {
         note: `Priorité ${t.priorite.toLowerCase()}`,
     };
 }
+
+

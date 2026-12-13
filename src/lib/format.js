@@ -46,3 +46,26 @@ export function dateHeure(sql) {
     const minutes = d.getMinutes();
     return `${jour} à ${d.getHours()} h${minutes ? " " + String(minutes).padStart(2, "0") : ""}`;
 }
+
+// "2026-12-15 10:00:00" -> "2026-12-15T10:00" (valeur d'un champ datetime-local)
+export function versChampDateHeure(sql) {
+    return sql ? sql.slice(0, 16).replace(" ", "T") : "";
+}
+
+// "2026-12-15 10:00:00" -> "mardi 15 décembre 2026"
+export function jourLisible(sql) {
+    const d = new Date(sql.slice(0, 10) + "T00:00:00");
+    return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+// "2026-12-15 10:30:00" -> "10 h 30"
+export function heureLisible(sql) {
+    const d = new Date(sql.replace(" ", "T"));
+    const minutes = d.getMinutes();
+    return `${d.getHours()} h${minutes ? " " + String(minutes).padStart(2, "0") : ""}`;
+}
+
+// 15000 -> "15 000 FCFA"
+export function montantFcfa(valeur) {
+    return `${new Intl.NumberFormat("fr-FR").format(valeur)} FCFA`;
+}

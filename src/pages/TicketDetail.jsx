@@ -229,7 +229,8 @@ export default function TicketDetail() {
                                 <div className="flex flex-col">
                                     <span className="font-label text-label-md text-on-surface">
                                         {libellesAction[h.action] || h.action}
-                                        {h.nouveau_statut && ` → ${libellesStatut[h.nouveau_statut] || h.nouveau_statut}`}
+                                        {h.nouveau_statut && h.nouveau_statut !== h.ancien_statut &&
+                                            ` → ${libellesStatut[h.nouveau_statut] || h.nouveau_statut}`}
                                     </span>
                                     <span className="font-body text-body-sm text-on-surface-variant">
                                         {h.auteur} · {ilYa(h.created_at)}

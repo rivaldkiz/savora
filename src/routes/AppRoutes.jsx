@@ -15,6 +15,13 @@ import MesBiens from "../pages/MesBiens";
 import BienDetail from "../pages/BienDetail";
 import Notifications from "../pages/Notifications";
 import NouvelleEntreprise from "../pages/NouvelleEntreprise";
+import { Navigate } from "react-router";
+import EntrepriseTickets from "../pages/EntrepriseTickets";
+import EntrepriseTicketDetail from "../pages/EntrepriseTicketDetail";
+import EntrepriseMembres from "../pages/EntrepriseMembres";
+import EntrepriseInterventions from "../pages/EntrepriseInterventions";
+import EntrepriseInterventionDetail from "../pages/EntrepriseInterventionDetail";
+import EntrepriseAbonnement from "../pages/EntrepriseAbonnement";
 
 
 function AppRoutes() {
@@ -41,6 +48,14 @@ function AppRoutes() {
                     <Route path="/mes-tickets/:id" element={<TicketDetail />} />
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/inscription-entreprise" element={<NouvelleEntreprise />} />
+                    <Route path="/entreprise/:entrepriseId" element={<Navigate to="tickets" replace />} />
+                    <Route path="/entreprise/:entrepriseId/tickets" element={<EntrepriseTickets />} />
+                    <Route path="/entreprise/:entrepriseId/tickets/:ticketId" element={<EntrepriseTicketDetail />} />
+                    <Route path="/entreprise/:entrepriseId/membres" element={<EntrepriseMembres />} />
+                    <Route path="/entreprise/:entrepriseId/interventions" element={<EntrepriseInterventions />} />
+                    <Route path="/entreprise/:entrepriseId/interventions/:interventionId" element={<EntrepriseInterventionDetail />} />
+                    <Route path="/entreprise/:entrepriseId/abonnement" element={<EntrepriseAbonnement />} />
+
                     {/* <Route path="/profil" element={<p className="p-lg">Profil</p>} /> */}
                 </Route>
 

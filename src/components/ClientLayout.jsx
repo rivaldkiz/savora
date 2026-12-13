@@ -1,20 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Link, Outlet, useMatch, useNavigate } from "react-router";
 import Sidebar from "./Sidebar";
 import Header from "./dashboard/Header";
 import { api } from "../lib/api";
 import { versNotification } from "../lib/adapters";
+import { libellesRole, liensClient, liensEntreprise } from "../lib/constantes";
 
 /**
  * ClientLayout
- * Cadre du dashboard client : barre latérale + en-tête + page (Outlet).
- * Charge l'utilisateur connecté et ses notifications (actualisées toutes les 30 s).
+ * Cadre commun : barre latérale + en-tête + page (Outlet).
+ * Sert à l'espace client et à l'espace entreprise (adresses /entreprise/:id/...).
  */
 export default function ClientLayout() {
     const [profil, setProfil] = useState(null); // { user, memberships }
     const [notifications, setNotifications] = useState([]);
     const [erreur, setErreur] = useState("");
     const navigate = useNavigate();
+
+    // Entreprise active, d'après l'adresse
+    const match = useMatch({ path: "/entreprise/:entrepriseId", end: false });
+    const entrepriseId = match ? Number(match.params.entrepriseId) : null;
 
     // Utilisateur connecté : retour à la connexion seulement si non connecté (401)
     useEffect(() => {
@@ -26,6 +31,11 @@ export default function ClientLayout() {
                 else setErreur(`${e.message} (code ${e.status ?? "réseau"})`);
             });
     }, [navigate]);
+
+    // Recharge l'utilisateur et ses entreprises (après création d'une entreprise, par exemple)
+    function actualiser() {
+        api("/api/v1/auth/me").then(setProfil).catch(() => { });
+    }
 
     const chargerNotifications = useCallback(() => {
         api("/api/v1/client/notifications")
@@ -47,11 +57,6 @@ export default function ClientLayout() {
     async function deconnexion() {
         await api("/api/v1/auth/logout", { method: "POST" }).catch(() => { });
         navigate("/connexion");
-    }
-
-    // Recharge l'utilisateur et ses entreprises (après création d'une entreprise, par exemple)
-    function actualiser() {
-        api("/api/v1/auth/me").then(setProfil).catch(() => { });
     }
 
     async function toutMarquerLu() {
@@ -91,16 +96,43 @@ export default function ClientLayout() {
 
     if (!profil) return null;
 
+    // Membre actif de l'entreprise de l'adresse (null dans l'espace client)
+    const membreActif = entrepriseId
+        ? profil.memberships.find((m) => m.entreprise_id === entrepriseId) || null
+        : null;
+
+    if (entrepriseId && !membreActif) {
+        return (
+            <main className="p-lg flex flex-col gap-md">
+                <p className="font-body text-body-md text-on-surface">Vous n'avez pas accès à cette entreprise.</p>
+                <Link to="/dashboard" className="font-label text-label-md text-primary hover:underline w-fit">
+                    Retour à mon espace client
+                </Link>
+            </main>
+        );
+    }
+
     const nbNonLues = notifications.filter((n) => !n.lue).length;
 
     return (
         <div className="min-h-screen flex bg-surface">
-            <Sidebar nom={profil.user.nom} onDeconnexion={deconnexion} />
+            <Sidebar
+                nom={profil.user.nom}
+                onDeconnexion={deconnexion}
+                liens={membreActif ? liensEntreprise(entrepriseId, membreActif.role) : liensClient}
+                accueil={membreActif ? `/entreprise/${entrepriseId}` : "/dashboard"}
+                espace={
+                    membreActif
+                        ? { nom: membreActif.entreprise_nom, role: libellesRole[membreActif.role] || membreActif.role }
+                        : null
+                }
+            />
 
             <div className="flex-1 flex flex-col min-w-0">
                 <Header
                     utilisateur={profil.user}
                     memberships={profil.memberships}
+                    entrepriseId={entrepriseId}
                     nbNonLues={nbNonLues}
                     onDeconnexion={deconnexion}
                 />
@@ -111,6 +143,7 @@ export default function ClientLayout() {
                         toutMarquerLu,
                         ouvrirNotification,
                         actualiser,
+                        membreActif,
                     }}
                 />
             </div>

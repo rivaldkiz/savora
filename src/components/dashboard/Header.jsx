@@ -1,40 +1,30 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import useClickOutside from "../../hooks/useClickOutside";
+import { libellesRole } from "../../lib/constantes";
+import { initiales } from "../../lib/format";
 
 /**
  * Header
- * En-tête du dashboard : sélecteur d'espace, cloche de notifications, menu profil.
- * Props : utilisateur, memberships, nbNonLues, onDeconnexion
+ * En-tête : sélecteur d'espace, cloche de notifications, menu profil.
+ * Props : utilisateur, memberships, entrepriseId (null = espace client), nbNonLues, onDeconnexion
  */
+export default function Header({ utilisateur, memberships = [], entrepriseId, nbNonLues, onDeconnexion }) {
+    const navigate = useNavigate();
 
-const libellesRole = {
-    ADMIN_ENTREPRISE: "Administrateur",
-    AGENT_SAV: "Agent SAV",
-    TECHNICIEN: "Technicien",
-};
-
-function initiales(nom) {
-    return nom
-        .split(" ")
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((mot) => mot[0].toUpperCase())
-        .join("");
-}
-
-export default function Header({ utilisateur, memberships = [], nbNonLues, onDeconnexion }) {
-    // Liste des espaces : l'espace client + une entrée par entreprise dont l'utilisateur est membre
+    // L'espace client + une entrée par entreprise dont l'utilisateur est membre
     const espaces = [
-        { id: "client", nom: "Mon espace client", initiales: initiales(utilisateur.nom) },
+        { cle: "client", nom: "Mon espace client", initiales: initiales(utilisateur.nom), chemin: "/dashboard", entrepriseId: null },
         ...memberships.map((m) => ({
-            id: m.id,
+            cle: `entreprise-${m.entreprise_id}`,
             nom: `${m.entreprise_nom} · ${libellesRole[m.role] || m.role}`,
             initiales: initiales(m.entreprise_nom),
+            chemin: `/entreprise/${m.entreprise_id}`,
+            entrepriseId: m.entreprise_id,
         })),
     ];
+    const espaceActif = espaces.find((e) => e.entrepriseId === entrepriseId) || espaces[0];
 
-    const [espaceActif, setEspaceActif] = useState(espaces[0]);
     const [menuEspaceOuvert, setMenuEspaceOuvert] = useState(false);
     const [menuProfilOuvert, setMenuProfilOuvert] = useState(false);
 
@@ -55,7 +45,7 @@ export default function Header({ utilisateur, memberships = [], nbNonLues, onDec
                     className="inline-flex items-center gap-sm px-md py-sm rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-md hover:bg-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                     <span className="w-2 h-2 rounded-full bg-secondary" aria-hidden="true" />
-                    <span>{espaceActif.nom}</span>
+                    <span className="truncate max-w-[200px]">{espaceActif.nom}</span>
                     <span className="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">
                         expand_more
                     </span>
@@ -68,21 +58,21 @@ export default function Header({ utilisateur, memberships = [], nbNonLues, onDec
                         className="absolute left-0 mt-xs w-80 max-w-[90vw] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-md p-xs z-30 flex flex-col gap-xs"
                     >
                         {espaces.map((espace) => {
-                            const actif = espace.id === espaceActif.id;
+                            const actif = espace.cle === espaceActif.cle;
                             return (
                                 <button
-                                    key={espace.id}
+                                    key={espace.cle}
                                     type="button"
                                     role="option"
                                     aria-selected={actif}
                                     onClick={() => {
-                                        setEspaceActif(espace);
                                         setMenuEspaceOuvert(false);
+                                        navigate(espace.chemin);
                                     }}
                                     className={`w-full flex items-center justify-between px-sm py-sm rounded font-label text-label-md text-left ${actif ? "bg-secondary/15 text-primary" : "text-on-surface hover:bg-surface-container-low"
                                         }`}
                                 >
-                                    <span className="flex items-center gap-sm">
+                                    <span className="flex items-center gap-sm min-w-0">
                                         <span
                                             className={`inline-flex items-center justify-center w-7 h-7 rounded font-label text-label-sm shrink-0 ${actif ? "bg-primary text-on-primary" : "bg-secondary/20 text-primary font-semibold"
                                                 }`}
@@ -90,7 +80,7 @@ export default function Header({ utilisateur, memberships = [], nbNonLues, onDec
                                         >
                                             {espace.initiales}
                                         </span>
-                                        <span>{espace.nom}</span>
+                                        <span className="truncate">{espace.nom}</span>
                                     </span>
                                     {actif && (
                                         <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">
@@ -105,6 +95,7 @@ export default function Header({ utilisateur, memberships = [], nbNonLues, onDec
 
                         <Link
                             to="/inscription-entreprise"
+                            onClick={() => setMenuEspaceOuvert(false)}
                             className="w-full flex items-center gap-sm px-sm py-sm rounded text-primary hover:bg-surface-container-low font-label text-label-md"
                         >
                             + Enregistrer mon entreprise
@@ -157,15 +148,9 @@ export default function Header({ utilisateur, memberships = [], nbNonLues, onDec
                             className="absolute right-0 mt-xs w-52 rounded-lg bg-surface-container-lowest border border-outline-variant shadow-md p-xs z-30 flex flex-col gap-xs"
                         >
                             <Link
-                                to="/profil"
-                                role="menuitem"
-                                className="flex items-center gap-sm px-sm py-sm rounded text-on-surface hover:bg-surface-container-low font-label text-label-md"
-                            >
-                                Mon profil
-                            </Link>
-                            <Link
                                 to="/notifications"
                                 role="menuitem"
+                                onClick={() => setMenuProfilOuvert(false)}
                                 className="flex items-center gap-sm px-sm py-sm rounded text-on-surface hover:bg-surface-container-low font-label text-label-md"
                             >
                                 Mes notifications
