@@ -6,8 +6,8 @@ export default function LoginPage() {
     const navigate = useNavigate();
 
     function apresConnexion(data) {
-        console.log(data); // { user, memberships } : à utiliser pour la redirection
-        navigate("/dashboard");
+        const admin = data.memberships.some((m) => m.role === "ADMIN_GENERAL");
+        navigate(admin ? "/admin" : "/dashboard");
     }
 
     return (

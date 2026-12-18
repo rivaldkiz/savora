@@ -46,6 +46,10 @@ export const libellesAction = {
     INTERVENTION_PLANIFIEE: "Intervention planifiée",
     INTERVENTION_MODIFIEE: "Intervention modifiée",
     INTERVENTION_STATUT: "Intervention mise à jour",
+    CHANGEMENT_CATEGORIE: "Catégorie modifiée",
+    CLOTURE_EQUIPE: "Ticket clôturé",
+    CLOTURE_AUTO: "Clôture automatique",
+    RESOLUTION_REFUSEE: "Résolution refusée",
 };
 
 export const libellesIntervention = {
@@ -92,6 +96,7 @@ export const libellesRole = {
     ADMIN_ENTREPRISE: "Administrateur",
     AGENT_SAV: "Agent SAV",
     TECHNICIEN: "Technicien",
+    ADMIN_GENERAL: "Administrateur général",
 };
 
 export const libellesPriorite = { BASSE: "Basse", NORMALE: "Normale", HAUTE: "Haute", URGENTE: "Urgente" };
@@ -126,18 +131,22 @@ export const liensClient = [
     { chemin: "/notifications", icone: "notifications", texte: "Notifications" },
 ];
 
-// Menu de l'espace entreprise selon le rôle (il s'enrichit à chaque étape)
+// Menu de l'espace entreprise selon le rôle
 export function liensEntreprise(entrepriseId, role) {
     const base = `/entreprise/${entrepriseId}`;
     const estTechnicien = role === "TECHNICIEN";
     const liens = [
+        { chemin: base, icone: "dashboard", texte: "Tableau de bord", fin: true },
         { chemin: `${base}/tickets`, icone: "confirmation_number", texte: estTechnicien ? "Mes tickets" : "Tickets" },
         { chemin: `${base}/interventions`, icone: "build", texte: estTechnicien ? "Mes interventions" : "Interventions" },
     ];
     if (role === "ADMIN_ENTREPRISE") {
+        liens.push({ chemin: `${base}/produits`, icone: "inventory_2", texte: "Produits" });
+        liens.push({ chemin: `${base}/ventes`, icone: "receipt_long", texte: "Ventes" });
         liens.push({ chemin: `${base}/membres`, icone: "group", texte: "Membres" });
         liens.push({ chemin: `${base}/abonnement`, icone: "workspace_premium", texte: "Abonnement" });
     }
+    liens.push({ chemin: `${base}/notifications`, icone: "notifications", texte: "Notifications" });
     return liens;
 }
 
@@ -175,4 +184,15 @@ export const scenariosPaiement = [
     { valeur: "ECHEC", libelle: "Paiement refusé (solde insuffisant)" },
     { valeur: "ANNULE", libelle: "Paiement annulé" },
     { valeur: "MONTANT_INCORRECT", libelle: "Réponse avec un montant incorrect (contrôle serveur)" },
+];
+
+// Menu de l'espace d'administration de la plateforme
+export const liensAdmin = [
+    { chemin: "/admin", icone: "dashboard", texte: "Tableau de bord", fin: true },
+    { chemin: "/admin/entreprises", icone: "business", texte: "Entreprises" },
+    { chemin: "/admin/plans", icone: "workspace_premium", texte: "Plans" },
+    { chemin: "/admin/paiements", icone: "payments", texte: "Paiements" },
+    { chemin: "/admin/utilisateurs", icone: "group", texte: "Utilisateurs" },
+    { chemin: "/admin/audit", icone: "history", texte: "Journal d'audit" },
+    { chemin: "/admin/notifications", icone: "notifications", texte: "Notifications" },
 ];

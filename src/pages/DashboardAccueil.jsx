@@ -50,7 +50,7 @@ export default function DashboardAccueil() {
                 {/* Salutation */}
                 <section aria-labelledby="greeting-title" className="flex flex-wrap items-center justify-between gap-md">
                     <div className="flex flex-col gap-xs">
-                        <h1 id="greeting-title" className="font-headline text-display-lg text-primary">
+                        <h1 id="greeting-title" className="font-headline text-display-lg-mobile sm:text-display-lg text-primary">
                             Bonjour, {prenom}
                         </h1>
                         <p className="font-body text-body-md text-on-surface-variant">

@@ -1,25 +1,47 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, Outlet, useMatch, useNavigate } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, Outlet, useLocation, useMatch, useNavigate } from "react-router";
 import Sidebar from "./Sidebar";
 import Header from "./dashboard/Header";
 import { api } from "../lib/api";
 import { versNotification } from "../lib/adapters";
-import { libellesRole, liensClient, liensEntreprise } from "../lib/constantes";
+import { libellesRole, liensAdmin, liensClient, liensEntreprise } from "../lib/constantes";
 
 /**
  * ClientLayout
- * Cadre commun : barre latérale + en-tête + page (Outlet).
+ * Cadre commun : barre latérale (tiroir sur mobile) + en-tête + page (Outlet).
  * Sert à l'espace client et à l'espace entreprise (adresses /entreprise/:id/...).
+ * Chaque espace a ses propres notifications.
  */
 export default function ClientLayout() {
     const [profil, setProfil] = useState(null); // { user, memberships }
     const [notifications, setNotifications] = useState([]);
     const [erreur, setErreur] = useState("");
+    const [menuOuvert, setMenuOuvert] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
 
-    // Entreprise active, d'après l'adresse
+    // Entreprise active, d'après l'adresse (null = espace client)
     const match = useMatch({ path: "/entreprise/:entrepriseId", end: false });
     const entrepriseId = match ? Number(match.params.entrepriseId) : null;
+
+    // Espace d'administration de la plateforme (/admin)
+    const enAdmin = !!useMatch({ path: "/admin", end: false });
+    const adminMembre = profil ? profil.memberships.find((m) => m.role === "ADMIN_GENERAL") || null : null;
+
+    // Identifiant de l'espace courant : celui de l'entreprise SAVora dans /admin, sinon l'entreprise de l'adresse
+    const espaceId = enAdmin ? (adminMembre ? adminMembre.entreprise_id : null) : entrepriseId;
+
+    // Les notifications se lisent par espace
+    const suffixeEspace = espaceId ? `?entreprise=${espaceId}` : "";
+    const lienNotifications = enAdmin ? "/admin/notifications" : entrepriseId ? `/entreprise/${entrepriseId}/notifications` : "/notifications";
+
+
+
+    // Le tiroir se referme quand on change de page
+    useEffect(() => {
+        setMenuOuvert(false);
+    }, [location.pathname]);
+    const fermerMenu = useCallback(() => setMenuOuvert(false), []);
 
     // Utilisateur connecté : retour à la connexion seulement si non connecté (401)
     useEffect(() => {
@@ -37,18 +59,28 @@ export default function ClientLayout() {
         api("/api/v1/auth/me").then(setProfil).catch(() => { });
     }
 
+    // Une réponse qui arrive après un changement d'espace est ignorée
+    const espaceRef = useRef(suffixeEspace);
+    useEffect(() => {
+        espaceRef.current = suffixeEspace;
+    }, [suffixeEspace]);
+
     const chargerNotifications = useCallback(() => {
-        api("/api/v1/client/notifications")
-            .then((data) => setNotifications(data.notifications.map(versNotification)))
+        const demande = suffixeEspace;
+        api(`/api/v1/client/notifications${demande}`)
+            .then((data) => {
+                if (espaceRef.current === demande) setNotifications(data.notifications.map(versNotification));
+            })
             .catch((e) => {
                 if (e.status === 401) navigate("/connexion"); // session expirée
                 else console.error("Erreur notifications :", e.status, e.message);
             });
-    }, [navigate]);
+    }, [navigate, suffixeEspace]);
 
-    // Chargement initial puis actualisation toutes les 30 secondes
+    // Chargement à chaque changement d'espace, puis actualisation toutes les 30 secondes
     useEffect(() => {
         if (!profil) return;
+        setNotifications([]); // on n'affiche jamais les notifications d'un autre espace
         chargerNotifications();
         const minuteur = setInterval(chargerNotifications, 30000);
         return () => clearInterval(minuteur);
@@ -61,7 +93,7 @@ export default function ClientLayout() {
 
     async function toutMarquerLu() {
         try {
-            await api("/api/v1/client/notifications/read-all", { method: "POST" });
+            await api(`/api/v1/client/notifications/read-all${suffixeEspace}`, { method: "POST" });
             setNotifications((liste) => liste.map((n) => ({ ...n, lue: true })));
         } catch {
             // en cas d'échec, les notifications restent non lues
@@ -96,6 +128,22 @@ export default function ClientLayout() {
 
     if (!profil) return null;
 
+    // L'administrateur général a son propre espace : /entreprise/<SAVora> y renvoie
+    if (!enAdmin && entrepriseId && profil.memberships.some((m) => m.entreprise_id === entrepriseId && m.role === "ADMIN_GENERAL")) {
+        return <Navigate to="/admin" replace />;
+    }
+
+    if (enAdmin && !adminMembre) {
+        return (
+            <main className="p-lg flex flex-col gap-md">
+                <p className="font-body text-body-md text-on-surface">Cet espace est réservé à l'administrateur général.</p>
+                <Link to="/dashboard" className="font-label text-label-md text-primary hover:underline w-fit">
+                    Retour à mon espace client
+                </Link>
+            </main>
+        );
+    }
+
     // Membre actif de l'entreprise de l'adresse (null dans l'espace client)
     const membreActif = entrepriseId
         ? profil.memberships.find((m) => m.entreprise_id === entrepriseId) || null
@@ -112,6 +160,21 @@ export default function ClientLayout() {
         );
     }
 
+    if (membreActif && membreActif.entreprise_statut !== "ACTIF") {
+        return (
+            <main className="p-lg flex flex-col gap-md max-w-[560px]">
+                <h1 className="font-headline text-headline-md text-on-surface">Entreprise suspendue</h1>
+                <p className="font-body text-body-md text-on-surface-variant">
+                    L'accès à l'espace de « {membreActif.entreprise_nom} » est suspendu par l'administration de SAVora.
+                    Vous pouvez toujours utiliser votre espace client.
+                </p>
+                <Link to="/dashboard" className="font-label text-label-md text-primary hover:underline w-fit">
+                    Retour à mon espace client
+                </Link>
+            </main>
+        );
+    }
+
     const nbNonLues = notifications.filter((n) => !n.lue).length;
 
     return (
@@ -119,26 +182,33 @@ export default function ClientLayout() {
             <Sidebar
                 nom={profil.user.nom}
                 onDeconnexion={deconnexion}
-                liens={membreActif ? liensEntreprise(entrepriseId, membreActif.role) : liensClient}
-                accueil={membreActif ? `/entreprise/${entrepriseId}` : "/dashboard"}
+                liens={enAdmin ? liensAdmin : membreActif ? liensEntreprise(entrepriseId, membreActif.role) : liensClient}
+                accueil={enAdmin ? "/admin" : membreActif ? `/entreprise/${entrepriseId}` : "/dashboard"}
                 espace={
-                    membreActif
-                        ? { nom: membreActif.entreprise_nom, role: libellesRole[membreActif.role] || membreActif.role }
-                        : null
+                    enAdmin
+                        ? { nom: "Administration SAVora", role: "Administrateur général" }
+                        : membreActif
+                            ? { nom: membreActif.entreprise_nom, role: libellesRole[membreActif.role] || membreActif.role }
+                            : null
                 }
+                ouvert={menuOuvert}
+                onFermer={fermerMenu}
             />
 
             <div className="flex-1 flex flex-col min-w-0">
                 <Header
                     utilisateur={profil.user}
                     memberships={profil.memberships}
-                    entrepriseId={entrepriseId}
+                    entrepriseId={espaceId}
                     nbNonLues={nbNonLues}
+                    lienNotifications={lienNotifications}
+                    onMenu={() => setMenuOuvert(true)}
                     onDeconnexion={deconnexion}
                 />
                 <Outlet
                     context={{
                         utilisateur: profil.user,
+                        memberships: profil.memberships,
                         notifications,
                         toutMarquerLu,
                         ouvrirNotification,

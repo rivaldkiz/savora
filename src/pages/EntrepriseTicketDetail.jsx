@@ -13,6 +13,7 @@ import {
     libellesRole,
     libellesStatutEquipe,
     transitionsStatut,
+    categories,
 } from "../lib/constantes";
 import { dateCourte, dateHeure, ilYa } from "../lib/format";
 import PlanifierIntervention from "../components/entreprise/PlanifierIntervention";
@@ -39,6 +40,15 @@ export default function EntrepriseTicketDetail() {
     const [erreurAction, setErreurAction] = useState("");
     const [enCours, setEnCours] = useState(false);
 
+
+    async function changerCategorie(categorie) {
+        await appeler("categorie", { categorie });
+    }
+
+    async function cloturer() {
+        if (!window.confirm("Clôturer ce ticket ? Cette action est définitive.")) return;
+        await appeler("cloturer", {});
+    }
     // Appel d'une action POST ; retourne true si elle a réussi
     async function appeler(chemin, corps) {
         setErreurAction("");
@@ -170,6 +180,25 @@ export default function EntrepriseTicketDetail() {
                                         ))}
                                     </select>
                                 </div>
+
+                                <div className="flex flex-col gap-xs md:col-span-2">
+                                    <label htmlFor="categorie" className="font-label text-label-md text-on-surface">
+                                        Catégorie
+                                    </label>
+                                    <select
+                                        id="categorie"
+                                        value={ticket.categorie}
+                                        disabled={enCours}
+                                        onChange={(e) => changerCategorie(e.target.value)}
+                                        className={classeChamp}
+                                    >
+                                        {[...new Set([ticket.categorie, ...categories])].map((c) => (
+                                            <option key={c} value={c}>
+                                                {c}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
                             </div>
                         )}
 
@@ -198,6 +227,17 @@ export default function EntrepriseTicketDetail() {
                                         {libellesBoutonStatut[statut]}
                                     </button>
                                 ))}
+
+                                {estSav && ticket.statut === "RESOLU" && (
+                                    <button
+                                        type="button"
+                                        disabled={enCours}
+                                        onClick={cloturer}
+                                        className="inline-flex items-center justify-center px-md py-sm rounded-md bg-primary text-on-primary font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        Clôturer le ticket
+                                    </button>
+                                )}
                             </div>
                         </div>
 
@@ -391,7 +431,7 @@ export default function EntrepriseTicketDetail() {
                                             ` → ${libellesStatutEquipe[h.nouveau_statut] || h.nouveau_statut}`}
                                     </span>
                                     <span className="font-body text-body-sm text-on-surface-variant">
-                                        {h.auteur} · {ilYa(h.created_at)}
+                                        {h.action === "CLOTURE_AUTO" ? "Système" : h.auteur} · {ilYa(h.created_at)}
                                     </span>
                                     {h.commentaire && <span className="font-body text-body-sm text-on-surface">{h.commentaire}</span>}
                                 </div>

@@ -1,6 +1,6 @@
 import { Routes, Route, useLocation } from "react-router";
 
-import Accueil from "../pages/Accueil.jsx";
+// import Accueil from "../pages/Accueil.jsx";
 import LoginPage from "../pages/LoginPage.jsx";
 import RegisterPage from "../pages/RegisterPage";
 import DashboardAccueil from "../pages/DashboardAccueil";
@@ -15,13 +15,25 @@ import MesBiens from "../pages/MesBiens";
 import BienDetail from "../pages/BienDetail";
 import Notifications from "../pages/Notifications";
 import NouvelleEntreprise from "../pages/NouvelleEntreprise";
-import { Navigate } from "react-router";
+// import { Navigate } from "react-router";
 import EntrepriseTickets from "../pages/EntrepriseTickets";
 import EntrepriseTicketDetail from "../pages/EntrepriseTicketDetail";
 import EntrepriseMembres from "../pages/EntrepriseMembres";
 import EntrepriseInterventions from "../pages/EntrepriseInterventions";
 import EntrepriseInterventionDetail from "../pages/EntrepriseInterventionDetail";
 import EntrepriseAbonnement from "../pages/EntrepriseAbonnement";
+// import EntrepriseDashboard from "../pages/EntrepriseDashboard";
+import EntrepriseAccueil from "../pages/EntrepriseAccueil";
+import EntrepriseProduits from "../pages/EntrepriseProduits";
+import EntrepriseVentes from "../pages/EntrepriseVentes";
+import NouvelleVente from "../pages/NouvelleVente";
+import VenteDetail from "../pages/VenteDetail";
+import AdminDashboard from "../pages/AdminDashboard";
+import AdminEntreprises from "../pages/AdminEntreprises";
+import AdminPlans from "../pages/AdminPlans";
+import AdminPaiements from "../pages/AdminPaiements";
+import AdminUtilisateurs from "../pages/AdminUtilisateurs";
+import AdminAudit from "../pages/AdminAudit";
 
 
 function AppRoutes() {
@@ -34,7 +46,7 @@ function AppRoutes() {
             fallback={({ error, reessayer }) => <ErreurPage error={error} reessayer={reessayer} />}
         >
             <Routes>
-                <Route path="/" element={<Accueil />} />
+                {/* <Route path="/" element={<Accueil />} /> */}
                 <Route path="/inscription" element={<RegisterPage />} />
                 <Route path="/connexion" element={<LoginPage />} />
 
@@ -48,13 +60,26 @@ function AppRoutes() {
                     <Route path="/mes-tickets/:id" element={<TicketDetail />} />
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/inscription-entreprise" element={<NouvelleEntreprise />} />
-                    <Route path="/entreprise/:entrepriseId" element={<Navigate to="tickets" replace />} />
+                    <Route path="/entreprise/:entrepriseId" element={<EntrepriseAccueil />} />
                     <Route path="/entreprise/:entrepriseId/tickets" element={<EntrepriseTickets />} />
                     <Route path="/entreprise/:entrepriseId/tickets/:ticketId" element={<EntrepriseTicketDetail />} />
                     <Route path="/entreprise/:entrepriseId/membres" element={<EntrepriseMembres />} />
                     <Route path="/entreprise/:entrepriseId/interventions" element={<EntrepriseInterventions />} />
                     <Route path="/entreprise/:entrepriseId/interventions/:interventionId" element={<EntrepriseInterventionDetail />} />
                     <Route path="/entreprise/:entrepriseId/abonnement" element={<EntrepriseAbonnement />} />
+                    <Route path="/entreprise/:entrepriseId/notifications" element={<Notifications />} />
+                    <Route path="/entreprise/:entrepriseId/produits" element={<EntrepriseProduits />} />
+                    <Route path="/entreprise/:entrepriseId/ventes" element={<EntrepriseVentes />} />
+                    <Route path="/entreprise/:entrepriseId/ventes/nouvelle" element={<NouvelleVente />} />
+                    <Route path="/entreprise/:entrepriseId/ventes/:acquisitionId" element={<VenteDetail />} />
+
+                    <Route path="/admin" element={<AdminDashboard />} />
+                    <Route path="/admin/entreprises" element={<AdminEntreprises />} />
+                    <Route path="/admin/plans" element={<AdminPlans />} />
+                    <Route path="/admin/paiements" element={<AdminPaiements />} />
+                    <Route path="/admin/utilisateurs" element={<AdminUtilisateurs />} />
+                    <Route path="/admin/audit" element={<AdminAudit />} />
+                    <Route path="/admin/notifications" element={<Notifications />} />
 
                     {/* <Route path="/profil" element={<p className="p-lg">Profil</p>} /> */}
                 </Route>

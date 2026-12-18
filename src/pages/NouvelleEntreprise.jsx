@@ -21,7 +21,7 @@ const valeursInitiales = {
 };
 
 export default function NouvelleEntreprise() {
-    const { actualiser } = useOutletContext();
+    const { actualiser, memberships } = useOutletContext();
     const [valeurs, setValeurs] = useState(valeursInitiales);
     const [erreurs, setErreurs] = useState({});
     const [erreurGlobale, setErreurGlobale] = useState("");
@@ -102,6 +102,38 @@ export default function NouvelleEntreprise() {
                     >
                         Retour au tableau de bord
                     </Link>
+                </section>
+            </main>
+        );
+    }
+
+    // Une seule entreprise par compte pour le moment
+    const entrepriseExistante = memberships.find((m) => m.role === "ADMIN_ENTREPRISE");
+    if (entrepriseExistante) {
+        return (
+            <main className="flex-1 w-full px-md sm:px-xl py-xl">
+                <section className="w-full max-w-[560px] bg-surface-container-lowest border border-outline-variant rounded-md p-lg sm:p-xl flex flex-col gap-lg">
+                    <div className="flex flex-col gap-xs">
+                        <h1 className="font-headline text-headline-lg text-on-surface">Entreprise déjà enregistrée</h1>
+                        <p className="font-body text-body-md text-on-surface-variant">
+                            Vous avez déjà enregistré « {entrepriseExistante.entreprise_nom} ». Pour le moment, un compte ne peut
+                            enregistrer qu'une seule entreprise.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-sm">
+                        <Link
+                            to={`/entreprise/${entrepriseExistante.entreprise_id}`}
+                            className="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                        >
+                            Ouvrir mon entreprise
+                        </Link>
+                        <Link
+                            to="/dashboard"
+                            className="inline-flex items-center justify-center px-lg py-sm rounded border border-outline-variant text-on-surface bg-surface-container-lowest font-label text-label-lg hover:bg-surface-container-low"
+                        >
+                            Retour à mon espace
+                        </Link>
+                    </div>
                 </section>
             </main>
         );

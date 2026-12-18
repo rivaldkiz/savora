@@ -25,6 +25,30 @@ export default function TicketDetail() {
     const [erreurAction, setErreurAction] = useState("");
     const [envoi, setEnvoi] = useState(false);
 
+    const [refus, setRefus] = useState(false);
+    const [motif, setMotif] = useState("");
+    const [erreurRefus, setErreurRefus] = useState("");
+
+    async function refuserResolution(e) {
+        e.preventDefault();
+        setErreurRefus("");
+        if (!motif.trim()) {
+            setErreurRefus("Expliquez en quelques mots ce qui n'est pas réglé.");
+            return;
+        }
+        try {
+            await api(`/api/v1/client/tickets/${id}/refuser`, {
+                method: "POST",
+                body: JSON.stringify({ motif: motif.trim() }),
+            });
+            setRefus(false);
+            setMotif("");
+            recharger();
+        } catch (err) {
+            setErreurRefus(err.data?.errors?.motif || err.message);
+        }
+    }
+
     async function envoyerCommentaire(e) {
         e.preventDefault();
         setErreurCommentaire("");
@@ -98,17 +122,63 @@ export default function TicketDetail() {
                     <ProgressionTicket etape={etapeDuStatut[ticket.statut] ?? 0} />
 
                     {ticket.statut === "RESOLU" && (
-                        <div className="flex flex-wrap items-center justify-between gap-md p-md rounded-md bg-success-container text-on-success-container">
+                        <div className="flex flex-col gap-md p-md rounded-md bg-success-container text-on-success-container">
                             <span className="font-body text-body-md">
-                                L'entreprise indique avoir résolu votre problème. Est-ce bien le cas ?
+                                L'entreprise indique avoir résolu votre problème. Est-ce bien le cas ? Sans réponse de votre part sous
+                                7 jours, le ticket sera clôturé automatiquement.
                             </span>
-                            <button
-                                type="button"
-                                onClick={confirmerResolution}
-                                className="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                            >
-                                Confirmer la résolution
-                            </button>
+
+                            {!refus ? (
+                                <div className="flex flex-wrap gap-sm">
+                                    <button
+                                        type="button"
+                                        onClick={confirmerResolution}
+                                        className="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                                    >
+                                        Confirmer la résolution
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setRefus(true)}
+                                        className="inline-flex items-center justify-center px-lg py-sm rounded border border-primary text-primary bg-surface-container-lowest font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    >
+                                        Ce n'est pas résolu
+                                    </button>
+                                </div>
+                            ) : (
+                                <form onSubmit={refuserResolution} noValidate className="flex flex-col gap-sm">
+                                    <label htmlFor="motif-refus" className="font-label text-label-md">
+                                        Qu'est-ce qui n'est pas réglé ?
+                                    </label>
+                                    <textarea
+                                        id="motif-refus"
+                                        rows={3}
+                                        value={motif}
+                                        onChange={(e) => setMotif(e.target.value)}
+                                        placeholder="Décrivez ce qui ne fonctionne toujours pas…"
+                                        className="w-full px-md py-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none resize-y"
+                                    />
+                                    {erreurRefus && <span className="font-body text-body-sm text-error-text">{erreurRefus}</span>}
+                                    <div className="flex flex-wrap gap-sm">
+                                        <button
+                                            type="submit"
+                                            className="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                                        >
+                                            Rouvrir le ticket
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setRefus(false);
+                                                setErreurRefus("");
+                                            }}
+                                            className="inline-flex items-center justify-center px-lg py-sm rounded border border-outline-variant text-on-surface bg-surface-container-lowest font-label text-label-lg hover:bg-surface-container-low"
+                                        >
+                                            Annuler
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
                         </div>
                     )}
                     {erreurAction && <p className="font-body text-body-sm text-error-text">{erreurAction}</p>}
@@ -233,7 +303,7 @@ export default function TicketDetail() {
                                             ` → ${libellesStatut[h.nouveau_statut] || h.nouveau_statut}`}
                                     </span>
                                     <span className="font-body text-body-sm text-on-surface-variant">
-                                        {h.auteur} · {ilYa(h.created_at)}
+                                        {h.action === "CLOTURE_AUTO" ? "Système" : h.auteur} · {ilYa(h.created_at)}
                                     </span>
                                 </div>
                             </li>
