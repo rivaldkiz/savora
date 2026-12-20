@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import ProgressionTicket from "./ProgressionTicket";
-// import Avatar from "../Avatar"
+import Avatar from "../Avatar";
 
 /**
  * TicketCard
@@ -35,16 +35,16 @@ export default function TicketCard({ ticket }) {
                 <div className="flex flex-wrap items-center gap-lg">
                     {ticket.agent ? (
                         <div className="flex items-center gap-sm">
-                            {/* <span
+                            <span
                                 className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-secondary/20 text-primary font-label text-label-sm font-semibold shrink-0"
                                 aria-hidden="true"
                             >
-                                {ticket.agent.initiales}
-                            </span> */}
-                            <div className="flex items-center gap-sm min-w-0">
+                                {ticket.agent_photo ? <Avatar nom={ticket.agent.nom} photo={ticket.agent_photo} classe="w-7 h-7 text-label-sm" fond="bg-secondary/20 text-primary" /> : ticket.agent.initiales}
+                            </span>
+                            {/* <div className="flex items-center gap-sm min-w-0">
                                 <Avatar nom={nom} photo={photo} classe="w-8 h-8 text-label-sm" fond="bg-secondary text-on-secondary" />
                                 <span className="font-label text-label-md text-on-primary truncate">{nom}</span>
-                            </div>
+                            </div> */}
                             <span className="font-body text-body-sm text-on-surface">Pris en charge par {ticket.agent.nom}</span>
                         </div>
                     ) : (

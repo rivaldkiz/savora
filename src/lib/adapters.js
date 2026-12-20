@@ -94,6 +94,7 @@ export function versCarteTicket(t) {
         bien: t.bien_nom ? `${t.bien_nom} · ${t.entreprise_nom}` : t.entreprise_nom,
         etape: etapeDuStatut[t.statut] ?? 0,
         agent: t.agent_nom ? { initiales: initiales(t.agent_nom), nom: t.agent_nom } : null,
+        agent_photo: t.agent_photo ?? null,
         intervention: t.prochaine_intervention ? `Intervention prévue le ${dateHeure(t.prochaine_intervention)}` : null,
         action:
             t.statut === "RESOLU"
