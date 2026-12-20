@@ -3,6 +3,7 @@ import BarreFiltres from "../components/admin/BarreFiltres";
 import useApi from "../hooks/useApi";
 import { api } from "../lib/api";
 import { dateCourte, initiales } from "../lib/format";
+import Avatar from "../components/Avatar";
 
 /**
  * AdminUtilisateurs
@@ -88,7 +89,7 @@ export default function AdminUtilisateurs() {
                                 className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-secondary/20 text-primary font-label text-label-md font-semibold shrink-0"
                                 aria-hidden="true"
                             >
-                                {initiales(u.nom)}
+                                {u.photo ? <Avatar nom={u.nom} photo={u.photo} classe="w-10 h-10 text-label-md" fond="bg-secondary/20 text-primary" /> : initiales(u.nom)}
                             </span>
                             <div className="flex flex-col min-w-0">
                                 <span className="font-label text-label-md text-on-surface">
@@ -112,8 +113,8 @@ export default function AdminUtilisateurs() {
                                 type="button"
                                 onClick={() => basculer(u)}
                                 className={`inline-flex items-center justify-center px-md py-xs rounded-md border font-label text-label-md focus-visible:outline-none focus-visible:ring-2 ${u.statut === "ACTIF"
-                                        ? "border-error text-error-text bg-surface-container-lowest hover:bg-error-container/50 focus-visible:ring-error"
-                                        : "border-primary text-primary bg-surface-container-lowest hover:bg-surface-container-low focus-visible:ring-primary"
+                                    ? "border-error text-error-text bg-surface-container-lowest hover:bg-error-container/50 focus-visible:ring-error"
+                                    : "border-primary text-primary bg-surface-container-lowest hover:bg-surface-container-low focus-visible:ring-primary"
                                     }`}
                             >
                                 {u.statut === "ACTIF" ? "Désactiver" : "Réactiver"}

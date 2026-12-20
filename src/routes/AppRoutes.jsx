@@ -34,7 +34,8 @@ import AdminPlans from "../pages/AdminPlans";
 import AdminPaiements from "../pages/AdminPaiements";
 import AdminUtilisateurs from "../pages/AdminUtilisateurs";
 import AdminAudit from "../pages/AdminAudit";
-
+import Profil from "../pages/Profil";
+import EntrepriseParametres from "../pages/EntrepriseParametres";
 
 function AppRoutes() {
     // L'URL sert de clé : changer de page efface l'erreur affichée
@@ -58,6 +59,7 @@ function AppRoutes() {
                     <Route path="/mes-tickets" element={<MesTickets />} />
                     <Route path="/mes-tickets/nouveau" element={<NouveauTicket />} />
                     <Route path="/mes-tickets/:id" element={<TicketDetail />} />
+                    <Route path="/profil" element={<Profil />} />
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/inscription-entreprise" element={<NouvelleEntreprise />} />
                     <Route path="/entreprise/:entrepriseId" element={<EntrepriseAccueil />} />
@@ -72,6 +74,8 @@ function AppRoutes() {
                     <Route path="/entreprise/:entrepriseId/ventes" element={<EntrepriseVentes />} />
                     <Route path="/entreprise/:entrepriseId/ventes/nouvelle" element={<NouvelleVente />} />
                     <Route path="/entreprise/:entrepriseId/ventes/:acquisitionId" element={<VenteDetail />} />
+                    <Route path="/entreprise/:entrepriseId/profil" element={<Profil />} />
+                    <Route path="/entreprise/:entrepriseId/parametres" element={<EntrepriseParametres />} />
 
                     <Route path="/admin" element={<AdminDashboard />} />
                     <Route path="/admin/entreprises" element={<AdminEntreprises />} />
@@ -80,6 +84,7 @@ function AppRoutes() {
                     <Route path="/admin/utilisateurs" element={<AdminUtilisateurs />} />
                     <Route path="/admin/audit" element={<AdminAudit />} />
                     <Route path="/admin/notifications" element={<Notifications />} />
+                    <Route path="/admin/profil" element={<Profil />} />
 
                     {/* <Route path="/profil" element={<p className="p-lg">Profil</p>} /> */}
                 </Route>

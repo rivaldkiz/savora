@@ -34,6 +34,7 @@ export default function ClientLayout() {
     // Les notifications se lisent par espace
     const suffixeEspace = espaceId ? `?entreprise=${espaceId}` : "";
     const lienNotifications = enAdmin ? "/admin/notifications" : entrepriseId ? `/entreprise/${entrepriseId}/notifications` : "/notifications";
+    const lienProfil = enAdmin ? "/admin/profil" : entrepriseId ? `/entreprise/${entrepriseId}/profil` : "/profil";
 
 
 
@@ -181,6 +182,7 @@ export default function ClientLayout() {
         <div className="min-h-screen flex bg-surface">
             <Sidebar
                 nom={profil.user.nom}
+                photo={profil.user.photo}
                 onDeconnexion={deconnexion}
                 liens={enAdmin ? liensAdmin : membreActif ? liensEntreprise(entrepriseId, membreActif.role) : liensClient}
                 accueil={enAdmin ? "/admin" : membreActif ? `/entreprise/${entrepriseId}` : "/dashboard"}
@@ -188,7 +190,7 @@ export default function ClientLayout() {
                     enAdmin
                         ? { nom: "Administration SAVora", role: "Administrateur général" }
                         : membreActif
-                            ? { nom: membreActif.entreprise_nom, role: libellesRole[membreActif.role] || membreActif.role }
+                            ? { nom: membreActif.entreprise_nom, role: libellesRole[membreActif.role] || membreActif.role, logo: membreActif.entreprise_logo }
                             : null
                 }
                 ouvert={menuOuvert}
@@ -200,22 +202,26 @@ export default function ClientLayout() {
                     utilisateur={profil.user}
                     memberships={profil.memberships}
                     entrepriseId={espaceId}
+                    lienProfil={lienProfil}
                     nbNonLues={nbNonLues}
                     lienNotifications={lienNotifications}
                     onMenu={() => setMenuOuvert(true)}
                     onDeconnexion={deconnexion}
                 />
-                <Outlet
-                    context={{
-                        utilisateur: profil.user,
-                        memberships: profil.memberships,
-                        notifications,
-                        toutMarquerLu,
-                        ouvrirNotification,
-                        actualiser,
-                        membreActif,
-                    }}
-                />
+
+                <div key={location.pathname} className="animate-entree flex-1 flex flex-col min-w-0" >
+                    <Outlet
+                        context={{
+                            utilisateur: profil.user,
+                            memberships: profil.memberships,
+                            notifications,
+                            toutMarquerLu,
+                            ouvrirNotification,
+                            actualiser,
+                            membreActif,
+                        }}
+                    />
+                </div>
             </div>
         </div>
     );

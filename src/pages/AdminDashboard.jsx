@@ -63,7 +63,7 @@ export default function AdminDashboard() {
                     <p className="font-body text-body-md text-on-surface-variant">Administration de la plateforme SAVora</p>
                 </section>
 
-                <section aria-label="Indicateurs" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-lg items-stretch">
+                <section aria-label="Indicateurs" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-lg items-stretch animate-liste">
                     {cartes.map((c) => (
                         <StatCard key={c.libelle} {...c} />
                     ))}

@@ -129,6 +129,7 @@ export const liensClient = [
     { chemin: "/mes-biens", icone: "inventory_2", texte: "Mes biens" },
     { chemin: "/mes-tickets", icone: "confirmation_number", texte: "Mes tickets" },
     { chemin: "/notifications", icone: "notifications", texte: "Notifications" },
+    { chemin: "/profil", icone: "person", texte: "Profil" },
 ];
 
 // Menu de l'espace entreprise selon le rôle
@@ -145,6 +146,7 @@ export function liensEntreprise(entrepriseId, role) {
         liens.push({ chemin: `${base}/ventes`, icone: "receipt_long", texte: "Ventes" });
         liens.push({ chemin: `${base}/membres`, icone: "group", texte: "Membres" });
         liens.push({ chemin: `${base}/abonnement`, icone: "workspace_premium", texte: "Abonnement" });
+        liens.push({ chemin: `${base}/parametres`, icone: "settings", texte: "Paramètres" });
     }
     liens.push({ chemin: `${base}/notifications`, icone: "notifications", texte: "Notifications" });
     return liens;

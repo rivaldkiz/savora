@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import useClickOutside from "../../hooks/useClickOutside";
 import { libellesRole } from "../../lib/constantes";
 import { initiales } from "../../lib/format";
+import Avatar from "../Avatar";
 
 /**
  * Header
@@ -16,6 +17,7 @@ export default function Header({
     entrepriseId,
     nbNonLues,
     lienNotifications,
+    lienProfil = "/profil",
     onMenu,
     onDeconnexion,
 }) {
@@ -162,12 +164,13 @@ export default function Header({
                         onClick={() => setMenuProfilOuvert(!menuProfilOuvert)}
                         className="inline-flex items-center gap-sm px-xs py-xs rounded-md hover:bg-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                        <span
+                        {/* <span
                             className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-md shrink-0"
                             aria-hidden="true"
                         >
                             {initiales(utilisateur.nom)}
-                        </span>
+                        </span> */}
+                        <Avatar nom={utilisateur.nom} photo={utilisateur.photo} />
                         <span className="hidden sm:inline font-label text-label-md text-on-surface">{utilisateur.nom}</span>
                         <span
                             className="hidden sm:inline material-symbols-outlined text-[18px] text-on-surface-variant"
@@ -187,6 +190,14 @@ export default function Header({
                             <div className="px-sm py-sm font-label text-label-md text-on-surface-variant truncate sm:hidden">
                                 {utilisateur.nom}
                             </div>
+                            <Link
+                                to={lienProfil}
+                                role="menuitem"
+                                onClick={() => setMenuProfilOuvert(false)}
+                                className="flex items-center gap-sm px-sm py-sm rounded text-on-surface hover:bg-surface-container-low font-label text-label-md"
+                            >
+                                Mon profil
+                            </Link>
                             <Link
                                 to={lienNotifications}
                                 role="menuitem"

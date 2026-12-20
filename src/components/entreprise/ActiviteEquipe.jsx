@@ -1,5 +1,6 @@
 import { libellesRole } from "../../lib/constantes";
 import { initiales } from "../../lib/format";
+import Avatar from "../Avatar"
 
 /**
  * ActiviteEquipe
@@ -21,7 +22,7 @@ export default function ActiviteEquipe({ equipe }) {
                                     className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-secondary/20 text-primary font-label text-label-sm font-semibold shrink-0"
                                     aria-hidden="true"
                                 >
-                                    {initiales(m.nom)}
+                                    {m.photo ? <Avatar nom={m.nom} photo={m.photo} classe="w-9 h-9 text-label-sm" fond="bg-secondary/20 text-primary" /> : initiales(m.nom)}
                                 </span>
                                 <div className="flex flex-col min-w-0">
                                     <span className="font-label text-label-md text-on-surface">{m.nom}</span>

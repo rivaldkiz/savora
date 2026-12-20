@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { NavLink } from "react-router";
+import Avatar from "./Avatar";
 
 /**
  * Sidebar
@@ -17,7 +18,7 @@ const classeLienBase =
     "relative flex items-center gap-sm px-md py-sm rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary";
 
 // Contenu commun à la version fixe et au tiroir
-function Contenu({ nom, liens, accueil, espace, onDeconnexion, onNavigation }) {
+function Contenu({ nom, liens, accueil, espace, photo, onDeconnexion, onNavigation }) {
     return (
         <>
             <div className="flex flex-col gap-xl">
@@ -34,9 +35,16 @@ function Contenu({ nom, liens, accueil, espace, onDeconnexion, onNavigation }) {
                     </NavLink>
 
                     {espace && (
-                        <div className="mx-sm px-md py-sm rounded-md bg-on-primary/10 flex flex-col">
-                            <span className="font-label text-label-md text-on-primary truncate">{espace.nom}</span>
-                            <span className="font-body text-label-sm text-on-primary/80">{espace.role}</span>
+                        <div className="mx-sm px-md py-sm rounded-md bg-on-primary/10 flex items-center gap-sm">
+                            {espace.logo && (
+                                <img src={espace.logo} alt="" className="w-9 h-9 rounded object-cover bg-white/90 shrink-0" />
+                            )}
+                            <div className="flex flex-col min-w-0">
+                                {/* <span className="font-label text-label-md text-on-primary truncate">{espace.nom}</span> */}
+                                <Avatar nom={nom} photo={photo} classe="w-8 h-8 text-label-sm" fond="bg-secondary text-on-secondary" />
+                                <span className="font-label text-label-md text-on-primary truncate">{nom}</span>
+                                <span className="font-body text-label-sm text-on-primary/80">{espace.role}</span>
+                            </div>
                         </div>
                     )}
                 </div>

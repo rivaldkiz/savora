@@ -71,7 +71,7 @@ export default function DashboardAccueil() {
 
                 {/* Indicateurs */}
                 {stats.erreur && <p className="font-body text-body-sm text-error-text">{stats.erreur}</p>}
-                <section aria-label="Indicateurs de votre compte" className="grid grid-cols-1 sm:grid-cols-3 gap-lg items-stretch">
+                <section aria-label="Indicateurs de votre compte" className="grid grid-cols-1 sm:grid-cols-3 gap-lg items-stretch animate-liste">
                     {cartesStats.map((carte) => (
                         <StatCard key={carte.libelle} {...carte} />
                     ))}
@@ -95,7 +95,7 @@ export default function DashboardAccueil() {
                         </p>
                     )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch animate-liste">
                         {listeBiens.map((bien) => (
                             <BienCard
                                 key={bien.id}
@@ -122,7 +122,7 @@ export default function DashboardAccueil() {
                         <p className="font-body text-body-md text-on-surface-variant">Aucun ticket en cours.</p>
                     )}
 
-                    <div className="flex flex-col gap-lg">
+                    <div className="flex flex-col gap-lg animate-liste">
                         {listeTickets.map((ticket) => (
                             <TicketCard key={ticket.id} ticket={ticket} />
                         ))}
